@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yılbaşı Hediye Çekilişi</title>
+  <style>
+    :root {
+      --burgundy-dark: #1a060d;
+      --burgundy: #3b0d1e;
+      --burgundy-mid: #5b142d;
+      --cream: #f8efe4;
+      --cream-soft: #e9d9c6;
+      --gold: #e4be70;
+      --gold-bright: #f6dc9c;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Georgia", "Times New Roman", serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(228, 190, 112, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 15%, rgba(168, 38, 76, 0.28), transparent 45%),
+        linear-gradient(160deg, var(--burgundy-mid), var(--burgundy) 45%, var(--burgundy-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+      overflow-x: hidden;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      background: rgba(29, 7, 15, 0.84);
+      border: 1px solid rgba(228, 190, 112, 0.42);
+      border-radius: 28px;
+      padding: 36px 28px 32px;
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.6),
+        inset 0 0 0 1px rgba(248, 239, 228, 0.08);
+      backdrop-filter: blur(12px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(228, 190, 112, 0.45);
+      background: rgba(228, 190, 112, 0.1);
+      color: var(--gold-bright);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: linear-gradient(120deg, var(--cream), var(--gold-bright), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      max-width: 540px;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--cream-soft);
+      font-size: 0.96rem;
+      line-height: 1.55;
+      opacity: 0.9;
+    }
+
+    .setup-panel {
+      background: rgba(248, 239, 228, 0.04);
+      border: 1px solid rgba(228, 190, 112, 0.25);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .names-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .input-wrap label {
+      display: block;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.76rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(228, 190, 112, 0.35);
+      background: rgba(14, 3, 8, 0.65);
+      color: var(--cream);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 3px rgba(228, 190, 112, 0.16);
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 22px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #240811;
+      box-shadow: 0 10px 26px rgba(228, 190, 112, 0.28);
+      flex: 1 1 220px;
+      max-width: 340px;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(228, 190, 112, 0.38);
+    }
+
+    .btn-outline {
+      background: rgba(248, 239, 228, 0.08);
+      color: var(--cream);
+      border: 1px solid rgba(228, 190, 112, 0.35);
+    }
+
+    .btn-outline:hover {
+      background: rgba(248, 239, 228, 0.14);
+    }
+
+    .status-bar {
+      text-align: center;
+      margin-bottom: 22px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.9rem;
+      color: var(--gold-bright);
+      min-height: 22px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card-scene {
+      perspective: 1200px;
+      height: 255px;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .card:hover:not(.is-disabled) {
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card.is-flipped:hover:not(.is-disabled) {
+      transform: translateY(-6px) scale(1.02) rotateY(180deg);
+    }
+
+    .card.is-disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 22px;
+      padding: 22px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      border: 1px solid rgba(228, 190, 112, 0.45);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+    }
+
+    .card-front {
+      background:
+        radial-gradient(circle at 50% 18%, rgba(228, 190, 112, 0.22), transparent 58%),
+        linear-gradient(165deg, #6e1836, #390b1c 75%);
+    }
+
+    .card-front::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 15px;
+      border: 1px dashed rgba(246, 220, 156, 0.38);
+      pointer-events: none;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background:
+        radial-gradient(circle at 50% 15%, rgba(228, 190, 112, 0.26), transparent 62%),
+        linear-gradient(165deg, var(--cream), #ead8c3);
+      color: #2b0914;
+      border-color: var(--gold-bright);
+    }
+
+    .card-back::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 15px;
+      border: 1px solid rgba(91, 20, 45, 0.28);
+      pointer-events: none;
+    }
+
+    .ribbon {
+      font-size: 2rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+    }
+
+    .giver-name {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .tap-hint {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.78rem;
+      line-height: 1.25;
+      white-space: nowrap;
+      color: var(--cream-soft);
+      background: rgba(0, 0, 0, 0.32);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .back-label {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #6f1d38;
+      font-weight: 700;
+    }
+
+    .receiver-name {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #280712;
+      word-break: break-word;
+    }
+
+    .back-sub {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.8rem;
+      color: #5c2537;
+    }
+
+    .spotlight-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 2, 6, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .spotlight-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .spotlight-scene {
+      width: min(390px, 90vw);
+      height: min(460px, 64vh);
+      perspective: 1500px;
+    }
+
+    .spotlight-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: scale(0.45) rotateY(0deg);
+      transition: transform 0.82s cubic-bezier(0.18, 0.9, 0.24, 1.04);
+      cursor: pointer;
+    }
+
+    .spotlight-backdrop.is-open .spotlight-card {
+      transform: scale(1) rotateY(180deg);
+    }
+
+    .spotlight-card .card-face {
+      padding: 32px 24px;
+    }
+
+    .spotlight-card .ribbon {
+      font-size: 3rem;
+    }
+
+    .spotlight-card .giver-name {
+      font-size: 2rem;
+    }
+
+    .spotlight-card .back-label {
+      font-size: 0.9rem;
+    }
+
+    .spotlight-card .receiver-name {
+      font-size: clamp(2rem, 5vw, 2.7rem);
+    }
+
+    .spotlight-close {
+      background: rgba(248, 239, 228, 0.14);
+      color: var(--cream);
+      border: 1px solid rgba(228, 190, 112, 0.5);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.8rem;
+      color: rgba(248, 239, 228, 0.62);
+    }
+
+    @media (max-width: 680px) {
+      .names-grid,
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card-scene {
+        height: 195px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="container">
+    <header>
+      <div class="badge">✨ Yılbaşı Özel • 3 Kişilik Çekiliş</div>
+      <h1>Hediye Çekilişi</h1>
+      <p class="subtitle">
+        PIN yok. Çekilişi başlatın; her katılımcı kendi kartına tıklayarak büyüyüp dönen kartla kime hediye alacağını görsün.
+      </p>
+    </header>
+
+    <section class="setup-panel">
+      <div class="names-grid">
+        <div class="input-wrap">
+          <label for="name-0">1. Katılımcı</label>
+          <input id="name-0" type="text" value="Beren" maxlength="24" />
+        </div>
+        <div class="input-wrap">
+          <label for="name-1">2. Katılımcı</label>
+          <input id="name-1" type="text" value="Süm" maxlength="24" />
+        </div>
+        <div class="input-wrap">
+          <label for="name-2">3. Katılımcı</label>
+          <input id="name-2" type="text" value="Sema" maxlength="24" />
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn-gold" id="draw-btn" type="button">🎁 Çekilişi Başlat</button>
+        <button class="btn-outline" id="hide-all-btn" type="button">Kartları Kapat</button>
+        <button class="btn-outline" id="reset-btn" type="button">Sıfırla</button>
+      </div>
+    </section>
+
+    <div class="status-bar" id="status-bar">
+      Başlamak için “Çekilişi Başlat” butonuna basın.
+    </div>
+
+    <section class="cards-grid" id="cards-grid"></section>
+
+    <footer>
+      Eşleşmeler kimse kendine çıkmayacak şekilde oluşturulur ve bu tarayıcıda saklanır.
+    </footer>
+  </main>
+
+  <div class="spotlight-backdrop" id="spotlight" aria-hidden="true">
+    <div class="spotlight-scene">
+      <div class="spotlight-card" id="spotlight-card">
+        <div class="card-face card-front">
+          <div class="ribbon">🎄</div>
+          <div class="giver-name" id="spot-giver">—</div>
+          <div class="tap-hint">Açılıyor...</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="back-label" id="spot-label">Hediye eşleşmesi</div>
+          <div class="receiver-name" id="spot-receiver">🎁 —</div>
+          <div class="back-sub">Kapatmak için karta veya dışarı tıkla</div>
+        </div>
+      </div>
+    </div>
+    <button class="spotlight-close" id="spot-close" type="button">Kapat (ESC)</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "yilbasi_cekilis_3kisi_v3";
+    const inputs = [0, 1, 2].map((i) => document.getElementById(`name-${i}`));
+    const cardsGrid = document.getElementById("cards-grid");
+    const statusBar = document.getElementById("status-bar");
+
+    const spotlight = document.getElementById("spotlight");
+    const spotlightCard = document.getElementById("spotlight-card");
+    const spotGiver = document.getElementById("spot-giver");
+    const spotLabel = document.getElementById("spot-label");
+    const spotReceiver = document.getElementById("spot-receiver");
+
+    let state = {
+      names: ["Beren", "Süm", "Sema"],
+      pairs: null,
+      revealed: [false, false, false]
+    };
+
+    function readNames() {
+      return inputs.map((el, idx) => el.value.trim() || `Kişi ${idx + 1}`);
+    }
+
+    function createDerangement3(names) {
+      const indices = [0, 1, 2];
+      const shift = Math.random() < 0.5 ? 1 : 2;
+      const order = [...indices].sort(() => Math.random() - 0.5);
+      const pairs = [null, null, null];
+
+      for (let i = 0; i < 3; i++) {
+        pairs[order[i]] = names[order[(i + shift) % 3]];
+      }
+      return pairs;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.names) && parsed.names.length === 3) {
+          state.names = parsed.names;
+          inputs.forEach((el, i) => { el.value = state.names[i]; });
+        }
+        if (Array.isArray(parsed.pairs) && parsed.pairs.length === 3) {
+          state.pairs = parsed.pairs;
+        }
+        if (Array.isArray(parsed.revealed) && parsed.revealed.length === 3) {
+          state.revealed = parsed.revealed.map(Boolean);
+        }
+      } catch (_) {}
+    }
+
+    function openSpotlight(idx) {
+      const giver = state.names[idx];
+      const receiver = state.pairs[idx];
+
+      spotGiver.textContent = giver;
+      spotLabel.textContent = `${giver}`;
+      spotReceiver.textContent = `🎁 ${receiver}`;
+
+      spotlight.classList.remove("is-open");
+      spotlightCard.style.transition = "none";
+      spotlightCard.style.transform = "scale(0.45) rotateY(0deg)";
+      spotlight.setAttribute("aria-hidden", "false");
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          spotlightCard.style.transition = "";
+          spotlightCard.style.transform = "";
+          spotlight.classList.add("is-open");
+          state.revealed[idx] = true;
+          saveState();
+          renderCards();
+          setTimeout(() => launchConfetti(110), 260);
+        });
+      });
+    }
+
+    function closeSpotlight() {
+      spotlight.classList.remove("is-open");
+      spotlight.setAttribute("aria-hidden", "true");
+    }
+
+    function renderCards() {
+      cardsGrid.innerHTML = "";
+      const hasDraw = Array.isArray(state.pairs);
+
+      state.names.forEach((giver, idx) => {
+        const scene = document.createElement("div");
+        scene.className = "card-scene";
+
+        const card = document.createElement("div");
+        card.className = "card";
+        if (state.revealed[idx]) card.classList.add("is-flipped");
+        if (!hasDraw) card.classList.add("is-disabled");
+
+        const receiver = hasDraw ? state.pairs[idx] : "—";
+
+        card.innerHTML = `
+          <div class="card-face card-front">
+            <div class="ribbon">🎄</div>
+            <div class="giver-name">${escapeHtml(giver)}</div>
+            <div class="tap-hint">${hasDraw ? "Açmak için tıkla" : "Önce çekilişi başlat"}</div>
+          </div>
+          <div class="card-face card-back">
+            <div class="back-label">${escapeHtml(giver)} </div>
+            <div class="receiver-name">🎁 ${escapeHtml(receiver)}</div>
+            <div class="back-sub">Tekrar açmak için tıkla</div>
+          </div>
+        `;
+
+        card.addEventListener("click", () => {
+          if (!state.pairs) return;
+          openSpotlight(idx);
+        });
+
+        scene.appendChild(card);
+        cardsGrid.appendChild(scene);
+      });
+
+      if (!hasDraw) {
+        statusBar.textContent = "Başlamak için “Çekilişi Başlat” butonuna basın.";
+      } else {
+        const openCount = state.revealed.filter(Boolean).length;
+        statusBar.textContent = `Çekiliş hazır (${openCount}/3 kart açıldı). Herkes kendi kartına tıklayabilir.`;
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 110) {
+      const colors = ["#f6dc9c", "#e4be70", "#f8efe4", "#c93b63", "#8f1d3f"];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 140,
+          w: 6 + Math.random() * 7,
+          h: 10 + Math.random() * 10,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: 2.2 + Math.random() * 4.2,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.16,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1
+        });
+      }
+      if (!animId) tickConfetti();
+    }
+
+    function tickConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.y > canvas.height * 0.82) p.alpha -= 0.03;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+
+      particles = particles.filter((p) => p.y < canvas.height + 30 && p.alpha > 0.02);
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(tickConfetti);
+      } else {
+        animId = null;
+      }
+    }
+
+    document.getElementById("draw-btn").addEventListener("click", () => {
+      state.names = readNames();
+      state.pairs = createDerangement3(state.names);
+      state.revealed = [false, false, false];
+      saveState();
+      renderCards();
+      launchConfetti(120);
+    });
+
+    document.getElementById("hide-all-btn").addEventListener("click", () => {
+      state.revealed = [false, false, false];
+      saveState();
+      renderCards();
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      state.pairs = null;
+      state.revealed = [false, false, false];
+      localStorage.removeItem(STORAGE_KEY);
+      renderCards();
+    });
+
+    spotlight.addEventListener("click", (e) => {
+      if (e.target === spotlight) closeSpotlight();
+    });
+    spotlightCard.addEventListener("click", closeSpotlight);
+    document.getElementById("spot-close").addEventListener("click", closeSpotlight);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeSpotlight();
+    });
+
+    inputs.forEach((el, idx) => {
+      el.addEventListener("input", () => {
+        state.names[idx] = el.value.trim() || `Kişi ${idx + 1}`;
+        if (!state.pairs) {
+          renderCards();
+        }
+      });
+    });
+
+    loadState();
+    renderCards();
+  </script>
+</body>
+</html>
